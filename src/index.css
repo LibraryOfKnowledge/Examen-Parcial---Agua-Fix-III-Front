@@ -1,0 +1,76 @@
+:root {
+  --azul: #0b6bcb;
+  --azul-oscuro: #084f96;
+  --fondo: #f3f7fb;
+  --texto: #1d2733;
+  --gris: #5b6775;
+  --borde: #d4dde7;
+  --error: #b42318;
+  --exito: #1a7f37;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--texto);
+  background: var(--fondo);
+  line-height: 1.5;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1 { font-size: 1.5rem; margin: 0 0 1rem; }
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  background: var(--azul);
+  color: #fff;
+}
+.brand { font-weight: 700; font-size: 1.15rem; }
+.topbar nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; align-items: center; }
+.topbar a { color: #fff; text-decoration: none; padding: 0.25rem 0; }
+.topbar a.active { text-decoration: underline; text-underline-offset: 4px; }
+
+.container { max-width: 960px; margin: 0 auto; padding: 1rem; }
+
+.card {
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.form { display: grid; gap: 0.9rem; max-width: 420px; }
+.field { display: grid; gap: 0.3rem; }
+.field label { font-weight: 600; }
+input, select, textarea, button { font: inherit; }
+input, select, textarea {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  background: #fff;
+}
+.field-error { color: var(--error); font-size: 0.9rem; }
+
+button, .button {
+  display: inline-block;
+  padding: 0.6rem 1rem;
+  border: none;
+  border-radius: 6px;
+  background: var(--azul);
+  color: #fff;
+  cursor: pointer;
+}
+button:hover { background: var(--azul-oscuro); }
+button:disabled { opacity: 0.6; cursor: not-allowed; }
+button.secondary { background: transparent; color: inherit; border: 1px solid currentColor; }
+
+:focus-visible { outline: 3px solid #f5a623; outline-offset: 2px; }
+
+.alert { padding: 0.7rem 0.9rem; border-radius: 6px; margin-bottom: 0.9rem; }
+.alert-error { background: #fdecea; color: var(--error); }
+.alert-ok { background: #e6f4ea; color: var(--exito); }
+.muted { color: var(--gris); }

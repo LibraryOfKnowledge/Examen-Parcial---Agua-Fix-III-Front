@@ -74,3 +74,7 @@ button.secondary { background: transparent; color: inherit; border: 1px solid cu
 .alert-error { background: #fdecea; color: var(--error); }
 .alert-ok { background: #e6f4ea; color: var(--exito); }
 .muted { color: var(--gris); }
+
+.user-name { font-weight: 600; }
+.topbar button.secondary { padding: 0.3rem 0.8rem; color: #fff; }
+.topbar button.secondary:hover { background: rgba(255, 255, 255, 0.15); }

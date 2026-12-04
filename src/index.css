@@ -78,3 +78,6 @@ button.secondary { background: transparent; color: inherit; border: 1px solid cu
 .user-name { font-weight: 600; }
 .topbar button.secondary { padding: 0.3rem 0.8rem; color: #fff; }
 .topbar button.secondary:hover { background: rgba(255, 255, 255, 0.15); }
+
+.report-fields { display: grid; gap: 0.9rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+.report-preview { display: block; max-width: 100%; max-height: 14rem; object-fit: contain; border-radius: 6px; }

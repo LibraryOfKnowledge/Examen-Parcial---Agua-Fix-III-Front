@@ -1,8 +1,19 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { ApiError } from '../api/client.js';
 import { REPORT_SEVERITIES } from '../report-severities.js';
 
 const MAX_ADDRESS = 255;
 const MAX_PHONE = 30;
+const MAX_PHOTO_SIZE = 5 * 1024 * 1024;
+const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+function validatePhoto(photo) {
+  if (!photo?.name) return 'Selecciona una foto de la fuga.';
+  if (!PHOTO_TYPES.includes(photo.type)) return 'Elige una imagen JPEG, PNG o WebP.';
+  if (photo.size === 0) return 'La imagen está vacía.';
+  if (photo.size > MAX_PHOTO_SIZE) return 'La imagen debe pesar como máximo 5 MiB.';
+  return '';
+}
 
 function validateReport(data) {
   const errors = {};
@@ -16,6 +27,8 @@ function validateReport(data) {
   if (!phone) errors.reporterPhone = 'Escribe un teléfono de contacto.';
   else if (phone.length > MAX_PHONE) errors.reporterPhone = 'El teléfono debe tener hasta 30 caracteres.';
 
+  const photoError = validatePhoto(data.get('photo'));
+  if (photoError) errors.photo = photoError;
   return errors;
 }
 
@@ -37,44 +50,92 @@ function ReportField({ name, label, error, hint, as: Control = 'input', ...props
   );
 }
 
-export default function ReportForm() {
+export default function ReportForm({ onSubmitReport }) {
   const [errors, setErrors] = useState({});
-  const [validated, setValidated] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState('');
+  const [feedback, setFeedback] = useState(null);
+  const [sending, setSending] = useState(false);
+  const submitting = useRef(false);
+
+  useEffect(() => () => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
 
   function handleChange(event) {
-    const { name } = event.target;
-    setValidated(false);
-    if (errors[name]) setErrors((previous) => ({ ...previous, [name]: '' }));
+    const { name, files } = event.target;
+    if (feedback?.ok) setFeedback(null);
+
+    if (name === 'photo') {
+      const photo = files?.[0];
+      const error = photo ? validatePhoto(photo) : '';
+      setErrors((previous) => ({ ...previous, photo: error }));
+      setPreviewUrl(photo && !error ? URL.createObjectURL(photo) : '');
+    } else if (errors[name]) {
+      setErrors((previous) => ({ ...previous, [name]: '' }));
+    }
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+    if (submitting.current) return;
+
     const form = event.currentTarget;
     const data = new FormData(form);
     for (const name of ['address', 'description', 'reporterPhone']) {
       data.set(name, data.get(name).trim());
     }
+
+    setFeedback(null);
     const validation = validateReport(data);
     setErrors(validation);
     const firstError = Object.keys(validation)[0];
-    setValidated(!firstError);
-    if (firstError) form.elements.namedItem(firstError).focus();
+    if (firstError) {
+      form.elements.namedItem(firstError).focus();
+      return;
+    }
+
+    submitting.current = true;
+    setSending(true);
+    try {
+      await onSubmitReport(data);
+      form.reset();
+      setPreviewUrl('');
+      setFeedback({ ok: true, message: 'Reporte enviado correctamente.' });
+    } catch (error) {
+      if (error.status !== 401) {
+        setFeedback({ message: error instanceof ApiError ? error.message : 'No se pudo enviar el reporte.' });
+      }
+    } finally {
+      submitting.current = false;
+      setSending(false);
+    }
   }
 
   return (
     <section className="card" aria-labelledby="report-form-title">
       <h2 id="report-form-title">Reportar una fuga</h2>
-      {validated && <p className="alert alert-ok" role="status">Los datos del reporte son válidos.</p>}
+      {feedback && (
+        <p className={`alert ${feedback.ok ? 'alert-ok' : 'alert-error'}`} role={feedback.ok ? 'status' : 'alert'}>
+          {feedback.message}
+        </p>
+      )}
       <form className="form" onSubmit={handleSubmit} onChange={handleChange} noValidate>
-        <ReportField name="address" label="Dirección" maxLength={MAX_ADDRESS} error={errors.address} />
-        <ReportField name="description" label="Descripción" as="textarea" rows={3} error={errors.description} />
-        <ReportField name="severity" label="Gravedad" as="select" defaultValue="" error={errors.severity}>
-          <option value="" disabled>Selecciona la gravedad</option>
-          {Array.from(REPORT_SEVERITIES, ([value, label]) => <option key={value} value={value}>{label}</option>)}
-        </ReportField>
-        <ReportField name="reporterPhone" label="Teléfono de contacto" type="tel"
-          autoComplete="tel" maxLength={MAX_PHONE} error={errors.reporterPhone} />
-        <button type="submit">Validar datos</button>
+        <fieldset className="report-fields" aria-labelledby="report-form-title" disabled={sending}>
+          <ReportField name="address" label="Dirección" maxLength={MAX_ADDRESS} error={errors.address} />
+          <ReportField name="description" label="Descripción" as="textarea" rows={3} error={errors.description} />
+          <ReportField name="severity" label="Gravedad" as="select" defaultValue="" error={errors.severity}>
+            <option value="" disabled>Selecciona la gravedad</option>
+            {Array.from(REPORT_SEVERITIES, ([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </ReportField>
+          <ReportField name="reporterPhone" label="Teléfono de contacto" type="tel"
+            autoComplete="tel" maxLength={MAX_PHONE} error={errors.reporterPhone} />
+          <ReportField name="photo" label="Foto de la fuga" type="file" accept={PHOTO_TYPES.join(',')}
+            hint="JPEG, PNG o WebP, hasta 5 MiB." error={errors.photo} />
+          {previewUrl && <img className="report-preview" src={previewUrl} alt="Vista previa de la foto de la fuga" />}
+          <button type="submit" disabled={sending}>
+            {sending ? 'Enviando…' : 'Enviar reporte'}
+          </button>
+        </fieldset>
       </form>
     </section>
   );

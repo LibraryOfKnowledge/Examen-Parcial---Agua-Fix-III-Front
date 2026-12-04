@@ -7,6 +7,7 @@ import ReportList from '../components/ReportList.jsx';
 export default function ReportsPage() {
   const { token } = useAuth();
   const [list, setList] = useState({ reports: [], loading: true, error: '' });
+  const [waitingForList, setWaitingForList] = useState(false);
   const latestLoad = useRef(0);
 
   const loadReports = useCallback(() => {
@@ -16,6 +17,7 @@ export default function ReportsPage() {
         if (load !== latestLoad.current) return;
         if (!Array.isArray(reports)) throw new Error('Respuesta de listado inválida.');
         setList({ reports, loading: false, error: '' });
+        setWaitingForList(false);
       })
       .catch((error) => {
         if (load !== latestLoad.current || error.status === 401) return;
@@ -35,7 +37,16 @@ export default function ReportsPage() {
   }
 
   async function submitReport(formData) {
-    const report = await createReport(formData, token);
+    let report;
+    try {
+      report = await createReport(formData, token);
+    } catch (error) {
+      if (error.status === 500) {
+        setWaitingForList(true);
+        refreshReports();
+      }
+      throw error;
+    }
 
     setList((previous) => ({
       ...previous,
@@ -47,8 +58,8 @@ export default function ReportsPage() {
   return (
     <>
       <h1>Reportes de fugas</h1>
-      <ReportForm onSubmitReport={submitReport} />
-      <ReportList {...list} />
+      <ReportForm onSubmitReport={submitReport} waitingForList={waitingForList} />
+      <ReportList {...list} onRetry={refreshReports} />
     </>
   );
 }

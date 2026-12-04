@@ -80,11 +80,14 @@ button.secondary { background: transparent; color: inherit; border: 1px solid cu
 .topbar button.secondary:hover { background: rgba(255, 255, 255, 0.15); }
 
 .report-fields { display: grid; gap: 0.9rem; min-width: 0; margin: 0; padding: 0; border: 0; }
-.report-preview { display: block; max-width: 100%; max-height: 14rem; object-fit: contain; border-radius: 6px; }
-.report-photo { display: block; width: 100%; max-height: 18rem; object-fit: contain; background: var(--fondo); border-radius: 6px; }
+.report-fields .field, .report-fields input[type="file"] { min-width: 0; }
+.report-preview, .report-photo { display: block; max-width: 100%; border-radius: 6px; }
+.report-preview { max-height: 14rem; object-fit: contain; }
+.report-photo { width: 100%; max-height: 18rem; object-fit: contain; background: var(--fondo); }
 
 .report-list {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   gap: 0.75rem;
   margin: 0;
   padding: 0;
@@ -96,3 +99,4 @@ button.secondary { background: transparent; color: inherit; border: 1px solid cu
 .report-details { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.25rem 0.65rem; margin: 0; }
 .report-details dt { font-weight: 600; }
 .report-details dd { margin: 0; }
+.report-retry { margin-top: 0.5rem; }

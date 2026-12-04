@@ -50,7 +50,7 @@ function ReportField({ name, label, error, hint, as: Control = 'input', ...props
   );
 }
 
-export default function ReportForm({ onSubmitReport }) {
+export default function ReportForm({ onSubmitReport, waitingForList }) {
   const [errors, setErrors] = useState({});
   const [previewUrl, setPreviewUrl] = useState('');
   const [feedback, setFeedback] = useState(null);
@@ -77,7 +77,7 @@ export default function ReportForm({ onSubmitReport }) {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (submitting.current) return;
+    if (submitting.current || waitingForList) return;
 
     const form = event.currentTarget;
     const data = new FormData(form);
@@ -102,7 +102,9 @@ export default function ReportForm({ onSubmitReport }) {
       setPreviewUrl('');
       setFeedback({ ok: true, message: 'Reporte enviado correctamente.' });
     } catch (error) {
-      if (error.status !== 401) {
+      if (error.status === 500) {
+        setFeedback({ message: 'El servidor devolvió un error y el reporte pudo haberse guardado. Revisa la lista antes de volver a enviarlo.' });
+      } else if (error.status !== 401) {
         setFeedback({ message: error instanceof ApiError ? error.message : 'No se pudo enviar el reporte.' });
       }
     } finally {
@@ -132,11 +134,12 @@ export default function ReportForm({ onSubmitReport }) {
           <ReportField name="photo" label="Foto de la fuga" type="file" accept={PHOTO_TYPES.join(',')}
             hint="JPEG, PNG o WebP, hasta 5 MiB." error={errors.photo} />
           {previewUrl && <img className="report-preview" src={previewUrl} alt="Vista previa de la foto de la fuga" />}
-          <button type="submit" disabled={sending}>
+          <button type="submit" disabled={sending || waitingForList}>
             {sending ? 'Enviando…' : 'Enviar reporte'}
           </button>
         </fieldset>
       </form>
+      {waitingForList && <p className="muted" role="status">Actualiza la lista de reportes para poder volver a enviar.</p>}
     </section>
   );
 }

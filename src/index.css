@@ -81,3 +81,18 @@ button.secondary { background: transparent; color: inherit; border: 1px solid cu
 
 .report-fields { display: grid; gap: 0.9rem; min-width: 0; margin: 0; padding: 0; border: 0; }
 .report-preview { display: block; max-width: 100%; max-height: 14rem; object-fit: contain; border-radius: 6px; }
+.report-photo { display: block; width: 100%; max-height: 18rem; object-fit: contain; background: var(--fondo); border-radius: 6px; }
+
+.report-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.report-item { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.report-item h3 { margin: 0 0 0.75rem; }
+.report-description { white-space: pre-wrap; }
+.report-details { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.25rem 0.65rem; margin: 0; }
+.report-details dt { font-weight: 600; }
+.report-details dd { margin: 0; }
